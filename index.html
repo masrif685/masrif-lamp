@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nobody Hit The lamp. — MD MASRIF HASSAN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       BASE RESET & PITCH BLACK ROOM ATMOSPHERE
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #060607;
+      color: #f5efe6;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* =====================================================================
+       TWO-LAYER PER-PIXEL SPOTLIGHT MASKING STAGES
+       ===================================================================== */
+    .stage-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* Layer 1: Dark Unlit Room (Pure Black, Faint Silhouettes, Soft Glowing Credit) */
+    .dark-stage {
+      z-index: 1;
+      background: #060607;
+    }
+
+    /* Layer 2: Lit Room (Architectural Grid + Warm Illuminated Text, Masked by Lamp Cone) */
+    .lit-stage {
+      z-index: 2;
+      background-color: #0b0907;
+      background-image:
+        radial-gradient(circle at 50% 34%, rgba(255, 200, 118, 0.14) 0%, rgba(215, 145, 55, 0.04) 48%, rgba(6, 6, 7, 0) 80%),
+        linear-gradient(to right, rgba(255, 215, 160, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 215, 160, 0.055) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+      will-change: opacity, mask-image, -webkit-mask-image;
+    }
+
+    /* Fullscreen Interactive Canvas (Transparent so Dark & Lit Stages Show Through) */
+    #scene-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 4;
+      cursor: default;
+    }
+
+    /* Screen Flash Overlay for Bulb Shatter / Electrical Surge */
+    #flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 30%, rgba(255, 250, 228, 0.96), rgba(255, 212, 128, 0.55) 45%, rgba(255, 255, 255, 0) 82%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* =====================================================================
+       TOP-LEFT MONOSPACE COUNTERS (ALWAYS SUBTLY VISIBLE)
+       ===================================================================== */
+    .top-left-stats {
+      position: fixed;
+      top: 24px;
+      left: 28px;
+      z-index: 6;
+      pointer-events: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .stat-label {
+      width: 42px;
+      color: rgba(255, 255, 255, 0.34);
+    }
+
+    .stat-val {
+      color: rgba(255, 255, 255, 0.82);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =====================================================================
+       TOP-LEFT DEVELOPER CREDIT (DUPLICATED IN DARK & LIT STAGES)
+       ===================================================================== */
+    .dev-credit {
+      position: absolute;
+      top: 76px;
+      left: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .dev-line-1 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .dev-line-2 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      line-height: 1.2;
+    }
+
+    .dev-line-3 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      line-height: 1.25;
+      margin-top: 1px;
+    }
+
+    .dev-line-4 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    /* Dark Stage Credit: Soft Faded Amber-Gold Glow */
+    .dark-stage .dev-credit {
+      color: rgba(233, 169, 73, 0.42);
+      text-shadow: 0 0 12px rgba(233, 169, 73, 0.28);
+    }
+
+    /* Lit Stage Credit: Bright Golden Shine Under Lamp Cone */
+    .lit-stage .dev-credit {
+      color: #ffd078;
+      text-shadow: 0 0 18px rgba(255, 200, 100, 0.65);
+    }
+
+    .lit-stage .dev-line-2 {
+      color: #fff7e6;
+      text-shadow: 0 0 20px rgba(255, 200, 100, 0.72);
+    }
+
+    /* =====================================================================
+       CENTER HEADLINE & SUBTEXT (IDENTICAL GEOMETRY IN BOTH STAGES)
+       ===================================================================== */
+    .center-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6vw;
+      text-align: center;
+    }
+
+    .text-wrapper {
+      max-width: 960px;
+      width: 100%;
+      margin-top: 8vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .headline {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      line-height: 1.04;
+      letter-spacing: -0.035em;
+      margin-bottom: 22px;
+    }
+
+    .headline.compact {
+      font-size: clamp(2.3rem, 5.8vw, 4.7rem);
+    }
+
+    .subtext {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 400;
+      font-size: clamp(0.85rem, 1.2vw, 1.02rem);
+      line-height: 1.65;
+      max-width: 560px;
+    }
+
+    /* Dark Stage Typography: Faint Charcoal Silhouette */
+    .dark-stage .headline {
+      color: rgba(255, 255, 255, 0.055);
+    }
+
+    .dark-stage .headline .accent {
+      color: rgba(255, 255, 255, 0.055);
+    }
+
+    .dark-stage .subtext {
+      color: rgba(255, 255, 255, 0.04);
+    }
+
+    /* Lit Stage Typography: Crisp Warm Off-White & Rich Amber-Gold Accent */
+    .lit-stage .headline {
+      color: #f5efe6;
+      text-shadow: 0 4px 32px rgba(245, 190, 95, 0.16);
+    }
+
+    .lit-stage .headline .accent {
+      color: #e9a949;
+    }
+
+    .lit-stage .subtext {
+      color: rgba(215, 204, 190, 0.72);
+    }
+
+    /* =====================================================================
+       REALISTIC WALL SWITCH (RIGHT SIDE)
+       ===================================================================== */
+    .wall-switch-wrap {
+      position: fixed;
+      right: 48px;
+      top: 54%;
+      transform: translateY(-50%);
+      z-index: 30;
+      pointer-events: auto;
+    }
+
+    .switch-plate {
+      position: relative;
+      width: 62px;
+      height: 118px;
+      border-radius: 10px;
+      background: linear-gradient(155deg, #242428 0%, #16161a 55%, #0f0f12 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      cursor: pointer;
+      transition: filter 0.12s linear, border-color 0.15s ease;
+    }
+
+    .switch-plate:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .switch-screw {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #5c5c64, #222227);
+      box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.85), 0 0.5px 0 rgba(255, 255, 255, 0.12);
+      position: relative;
+    }
+
+    .switch-screw::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 1px;
+      right: 1px;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.7);
+      transform: translateY(-50%) rotate(-28deg);
+    }
+
+    .switch-cutout {
+      width: 26px;
+      height: 54px;
+      border-radius: 5px;
+      background: #09090b;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.06);
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .switch-rocker {
+      width: 100%;
+      height: 100%;
+      border-radius: 3px;
+      transition: transform 0.12s cubic-bezier(0.3, 1.3, 0.5, 1), background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .switch-plate.is-on .switch-rocker {
+      background: linear-gradient(180deg, #f0ece2 0%, #d4cec0 50%, #837e74 100%);
+      transform: perspective(120px) rotateX(15deg) translateY(-1px);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.75), inset 0 1px 2px rgba(255, 255, 255, 0.92);
+    }
+
+    .switch-plate:not(.is-on) .switch-rocker {
+      background: linear-gradient(180deg, #6b6862 0%, #9f9b92 55%, #d2ccc0 100%);
+      transform: perspective(120px) rotateX(-15deg) translateY(1px);
+      box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.75), inset 0 -1px 2px rgba(255, 255, 255, 0.58);
+    }
+
+    .switch-led {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 4.5px;
+      height: 4.5px;
+      border-radius: 50%;
+      background: #2b2722;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .switch-plate.is-on .switch-led {
+      background: #f59e0b;
+      box-shadow: 0 0 6px #f59e0b, 0 0 12px rgba(245, 158, 11, 0.65);
+    }
+
+    /* =====================================================================
+       REPLACE BULB PILL BUTTON
+       ===================================================================== */
+    #replace-bulb-btn {
+      position: fixed;
+      bottom: 52px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px) scale(0.95);
+      z-index: 35;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: #141416;
+      background: #f4efe6;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 26px;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.18);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, visibility 0.25s;
+    }
+
+    #replace-bulb-btn.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    #replace-bulb-btn:hover {
+      background: #ffffff;
+      transform: translateX(-50%) translateY(-2px) scale(1.03);
+    }
+
+    #replace-bulb-btn:active {
+      transform: translateX(-50%) translateY(1px) scale(0.98);
+    }
+
+    @media (max-width: 640px) {
+      .top-left-stats {
+        top: 18px;
+        left: 16px;
+      }
+      .dev-credit {
+        top: 66px;
+        left: 16px;
+      }
+      .dev-line-2 {
+        font-size: 13.5px;
+      }
+      .dev-line-3 {
+        font-size: 10px;
+      }
+      .dev-line-4 {
+        font-size: 8.2px;
+      }
+      .wall-switch-wrap {
+        right: 16px;
+      }
+      .switch-plate {
+        width: 52px;
+        height: 100px;
+      }
+      .switch-cutout {
+        width: 22px;
+        height: 46px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- LAYER 1: Dark Room Stage (Pure Black + Faint Text Silhouettes + Softly Glowing Credit) -->
+  <div class="stage-layer dark-stage" aria-hidden="true">
+    <div class="dev-credit">
+      <span class="dev-line-1">DEVELOPED BY :</span>
+      <span class="dev-line-2">MD MASRIF HASSAN</span>
+      <span class="dev-line-3">DEPT OF CSE</span>
+      <span class="dev-line-4">GREEN UNIVERSITY OF BANGLADESH</span>
+    </div>
+    <div class="center-stage">
+      <div class="text-wrapper">
+        <h1 class="headline" id="headline-dark"></h1>
+        <p class="subtext">
+          Use the switch to turn the bulb on and off.<br />
+          Use the slingshot to hit the shade, the bulb or the switch.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYER 2: Lit Room Stage (Architectural Grid + Warm Text, Per-Pixel Masked by Lamp Cone) -->
+  <div class="stage-layer lit-stage" id="lit-stage" aria-live="polite">
+    <div class="dev-credit">
+      <span class="dev-line-1">DEVELOPED BY :</span>
+      <span class="dev-line-2">MD MASRIF HASSAN</span>
+      <span class="dev-line-3">DEPT OF CSE</span>
+      <span class="dev-line-4">GREEN UNIVERSITY OF BANGLADESH</span>
+    </div>
+    <div class="center-stage">
+      <div class="text-wrapper">
+        <h1 class="headline" id="headline-lit"></h1>
+        <p class="subtext">
+          Use the switch to turn the bulb on and off.<br />
+          Use the slingshot to hit the shade, the bulb or the switch.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Interactive Canvas (Lamp, Volumetric Haze, Slingshot, Pebbles, Shards, Eyes) -->
+  <canvas id="scene-canvas"></canvas>
+
+  <!-- Top-Left Monospace Counters -->
+  <header class="top-left-stats">
+    <div class="stat-row"><span class="stat-label">shots</span><span class="stat-val" id="shots-val">0</span></div>
+    <div class="stat-row"><span class="stat-label">hits</span><span class="stat-val" id="hits-val">0</span></div>
+  </header>
+
+  <!-- Right-Side Wall Switch -->
+  <div class="wall-switch-wrap">
+    <div class="switch-plate is-on" id="wall-switch" role="switch" aria-checked="true" aria-label="Lamp light switch" tabindex="0">
+      <div class="switch-screw"></div>
+      <div class="switch-cutout">
+        <div class="switch-rocker"></div>
+      </div>
+      <div class="switch-led"></div>
+      <div class="switch-screw"></div>
+    </div>
+  </div>
+
+  <!-- Replace Bulb Button -->
+  <button id="replace-bulb-btn" type="button">replace bulb</button>
+
+  <!-- Screen Flash Overlay -->
+  <div id="flash-overlay"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. HEADLINE PROGRESSION (0 to 15+, locked at 15+)
+         ===================================================================== */
+      const HEADLINES = [
+        { line1: 'Nobody Hit The', accent: 'lamp.' },
+        { line1: 'AHH YOU DID BY', accent: 'MISTEK-NOOB!', compact: true },
+        { line1: 'LIKE', accent: 'SERIOUSLY?' },
+        { line1: 'ARE YOU', accent: 'KIDDING ME?' },
+        { line1: 'HOW DID YOU', accent: 'DO THAT?' },
+        { line1: 'YOU MIGHT BE', accent: 'CHEATING' },
+        { line1: 'YOU DEFINITELY', accent: 'CHEATING', compact: true },
+        { line1: 'SOMEONE CALL', accent: 'THE POLICE' },
+        { line1: 'HUH ARE YOU', accent: 'STILL THERE' },
+        { line1: 'PLEASE STOP', accent: 'MY WALLET!' },
+        { line1: 'THAT WAS MY', accent: 'FAVORITE BULB', compact: true },
+        { line1: 'DO YOU EVEN', accent: 'MISS?!' },
+        { line1: 'THE LIGHT STORE', accent: 'IS CLOSED', compact: true },
+        { line1: 'OKAY YOU ARE', accent: 'A SNIPER' },
+        { line1: 'LAST WARNING', accent: 'BRO...' },
+        { line1: 'FINE. YOU WIN.', accent: 'I GIVE UP.' }
+      ];
+
+      /* =====================================================================
+         2. DOM REFERENCES
+         ===================================================================== */
+      const canvas = document.getElementById('scene-canvas');
+      const ctx = canvas.getContext('2d');
+      const litStageEl = document.getElementById('lit-stage');
+      const headlineDarkEl = document.getElementById('headline-dark');
+      const headlineLitEl = document.getElementById('headline-lit');
+      const shotsValEl = document.getElementById('shots-val');
+      const hitsValEl = document.getElementById('hits-val');
+      const wallSwitchEl = document.getElementById('wall-switch');
+      const replaceBulbBtn = document.getElementById('replace-bulb-btn');
+      const flashOverlay = document.getElementById('flash-overlay');
+
+      function setHeadline(hitIndex) {
+        const idx = Math.min(hitIndex, HEADLINES.length - 1);
+        const item = HEADLINES[idx];
+        const html = `${item.line1}<br /><span class="accent">${item.accent}</span>`;
+        headlineDarkEl.innerHTML = html;
+        headlineLitEl.innerHTML = html;
+        headlineDarkEl.classList.toggle('compact', Boolean(item.compact));
+        headlineLitEl.classList.toggle('compact', Boolean(item.compact));
+      }
+
+      /* =====================================================================
+         3. SYNTHESIZED WEB AUDIO ENGINE (100% Try/Catch Safe)
+         ===================================================================== */
+      const AudioFX = (() => {
+        let actx = null;
+        let lastCreak = 0;
+        let lastStretch = 0;
+
+        function getCtx() {
+          try {
+            if (!actx) {
+              const C = window.AudioContext || window.webkitAudioContext;
+              if (C) actx = new C();
+            }
+            if (actx && actx.state === 'suspended') {
+              actx.resume().catch(() => {});
+            }
+            return actx;
+          } catch (err) {
+            return null;
+          }
+        }
+
+        function unlock() {
+          getCtx();
+        }
+
+        function playSwitchClick(turningOn) {
+          try {
+            const c = getCtx();
+            if (!c) return;
+            const now = c.currentTime;
+
+            const len = Math.floor(c.sampleRate * 0.028);
+            const buf = c.createBuffer(1, len, c.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.2));
+            }
+            const src = c.createBufferSource();
+            src.buffer = buf;
+
+            const bp = c.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(turningOn ? 2450 : 1850, now);
+            bp.Q.setValueAtTime(2.4, now);
+
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.32, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+
+            src.connect(bp);
+            bp.connect(g);
+            g.connect(c.destination);
+            src.start(now);
+
+            const osc = c.createOscillator();
+            const og = c.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(turningOn ? 330 : 230, now);
+            osc.frequency.exponentialRampToValueAtTime(85, now + 0.025);
+            og.gain.setValueAtTime(0.18, now);
+            og.gain.exponentialRampToValueAtTime(0.001, now + 0.026);
+            osc.connect(og);
+            og.connect(c.destination);
+            osc.start(now);
+            osc.stop(now + 0.03);
+          } catch (e) {}
+        }
+
+        function playRubberStretch(ratio) {
+          try {
+            const c = getCtx();
+            if (!c) return;
+            const now = c.currentTime;
+            if (now - lastStretch < 0.09) return;
+            lastStretch = now;
+
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = 'triangle';
+            const f = 140 + ratio * 180 + Math.random() * 20;
+            osc.frequency.setValueAtTime(f, now);
+            osc.frequency.linearRampToValueAtTime(f + 28, now + 0.05);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.032, now + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+            osc.connect(g);
+            g.connect(c.destination);
+            osc.start(now);
+            osc.stop(now + 0.06);
+          } catch (e) {}
+        }
+
+        function playSlingshotRelease(power) {
+          try {
+            const c = getCtx();
+            if (!c) return;
+            const now = c.currentTime;
+
+            const osc = c.createOscillator();
+            const lp = c.createBiquadFilter();
+            const g = c.createGain();
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(115 + power * 95, now);
+            osc.frequency.exponentialRampToValueAtTime(52, now + 0.16);
+
+            lp.type = 'lowpass';
+            lp.frequency.setValueAtTime(920, now);
+            lp.frequency.exponentialRampToValueAtTime(190, now + 0.16);
+
+            g.gain.setValueAtTime(0.19 * Math.max(0.4, power), now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+
+            osc.connect(lp);
+            lp.connect(g);
+            g.connect(c.destination);
+            osc.start(now);
+            osc.stop(now + 0.18);
+          } catch (e) {}
+        }
+
+        function playMetalClang(speed) {
+          try {
+            const c = getCtx();
+            if (!c) return;
+            const now = c.currentTime;
+            const vol = Math.min(0.26, 0.08 + speed * 0.00012);
+            const freqs = [960, 1490, 2340, 3210];
+            freqs.forEach((f, idx) => {
+              const osc = c.createOscillator();
+              const g = c.createGain();
+              osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+              osc.frequency.setValueAtTime(f + (Math.random() - 0.5) * 24, now);
+              const dur = 0.36 / (idx * 0.65 + 1);
+              g.gain.setValueAtTime(vol / (idx + 1), now);
+              g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+              osc.connect(g);
+              g.connect(c.destination);
+              osc.start(now);
+              osc.stop(now + dur + 0.02);
+            });
+          } catch (e) {}
+        }
+
+        function playWallBounce(speed) {
+          try {
+            const c = getCtx();
+            if (!c) return;
+            const now = c.currentTime;
+            const vol = Math.min(0.16, Math.max(0.015, speed * 0.00012));
+            if (vol < 0.018) return;
+
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(130 + Math.random() * 40, now);
+            osc.frequency.exponentialRampToValueAtTime(46, now + 0.045);
+            g.gain.setValueAtTime(vol, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+            osc.connect(g);
+            g.connect(c.destination);
+            osc.start(now);
+            osc.stop(now + 0.055);
+          } catch (e) {}
+        }
+
+        function playGlassShatter() {
+          try {
+            const c = getCtx();
+            if (!c) return;
+            const now = c.currentTime;
+
+            // Vacuum pop
+            const pop = c.createOscillator();
+            const pg = c.createGain();
+            pop.type = 'sine';
+            pop.frequency.setValueAtTime(270, now);
+            pop.frequency.exponentialRampToValueAtTime(42, now + 0.09);
+            pg.gain.setValueAtTime(0.36, now);
+            pg.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+            pop.connect(pg);
+            pg.connect(c.destination);
+            pop.start(now);
+            pop.stop(now + 0.11);
+
+            // High-frequency crunch noise
+            const len = Math.floor(c.sampleRate * 0.32);
+            const buf = c.createBuffer(1, len, c.sampleRate);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
+            }
+            const src = c.createBufferSource();
+            src.buffer = buf;
+
+            const hp = c.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.setValueAtTime(2400, now);
+
+            const ng = c.createGain();
+            ng.gain.setValueAtTime(0.34, now);
+            ng.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+
+            src.connect(hp);
+            hp.connect(ng);
+            ng.connect(c.destination);
+            src.start(now);
+
+            // Sparkling glass chimes
+            for (let i = 0; i < 8; i++) {
+              const d = 0.02 + Math.random() * 0.25;
+              const osc = c.createOscillator();
+              const g = c.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(3200 + Math.random() * 4400, now + d);
+              g.gain.setValueAtTime(0.055, now + d);
+              g.gain.exponentialRampToValueAtTime(0.0005, now + d + 0.07);
+              osc.connect(g);
+              g.connect(c.destination);
+              osc.start(now + d);
+              osc.stop(now + d + 0.08);
+            }
+          } catch (e) {}
+        }
+
+        function playShardTinkle(vel) {
+          try {
+            const c = getCtx();
+            if (!c) return;
+            const now = c.currentTime;
+            const vol = Math.min(0.035, Math.abs(vel) * 0.00008);
+            if (vol < 0.004) return;
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(4200 + Math.random() * 3400, now);
+            g.gain.setValueAtTime(vol, now);
+            g.gain.exponentialRampToValueAtTime(0.0004, now + 0.045);
+            osc.connect(g);
+            g.connect(c.destination);
+            osc.start(now);
+            osc.stop(now + 0.05);
+          } catch (e) {}
+        }
+
+        function playCordCreak(intensity) {
+          try {
+            const c = getCtx();
+            if (!c) return;
+            const now = c.currentTime;
+            if (now - lastCreak < 0.42) return;
+            lastCreak = now;
+            const vol = Math.min(0.05, intensity * 0.04);
+            if (vol < 0.005) return;
+
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = 'sine';
+            const f = 1600 + Math.random() * 500;
+            osc.frequency.setValueAtTime(f, now);
+            osc.frequency.exponentialRampToValueAtTime(f * 1.15, now + 0.07);
+            osc.frequency.exponentialRampToValueAtTime(f * 0.92, now + 0.14);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(vol, now + 0.035);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+            osc.connect(g);
+            g.connect(c.destination);
+            osc.start(now);
+            osc.stop(now + 0.16);
+          } catch (e) {}
+        }
+
+        function playReplaceBulb() {
+          try {
+            const c = getCtx();
+            if (!c) return;
+            const now = c.currentTime;
+            [0, 0.075, 0.15].forEach((offset, i) => {
+              const osc = c.createOscillator();
+              const g = c.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(520 + i * 140, now + offset);
+              osc.frequency.exponentialRampToValueAtTime(220, now + offset + 0.04);
+              g.gain.setValueAtTime(0.08, now + offset);
+              g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.045);
+              osc.connect(g);
+              g.connect(c.destination);
+              osc.start(now + offset);
+              osc.stop(now + offset + 0.05);
+            });
+          } catch (e) {}
+        }
+
+        return {
+          unlock,
+          playSwitchClick,
+          playRubberStretch,
+          playSlingshotRelease,
+          playMetalClang,
+          playWallBounce,
+          playGlassShatter,
+          playShardTinkle,
+          playCordCreak,
+          playReplaceBulb
+        };
+      })();
+
+      /* =====================================================================
+         4. WORLD CONSTANTS & SIMULATION STATE
+         ===================================================================== */
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let DPR = Math.min(window.devicePixelRatio || 1, 2);
+      const GRAVITY = 1350;
+
+      const state = {
+        lampStatus: 'on', // 'on' | 'off' | 'blown'
+        shots: 0,
+        hits: 0,
+        switchClickTimes: [],
+        lamp: {
+          pivotX: 0,
+          pivotY: -6,
+          cordLen: 210,
+          angle: 0.24,
+          angVel: 0,
+          dragging: false,
+          prevAngle: 0.24
+        },
+        sling: {
+          baseX: 160,
+          baseY: 600,
+          forkY: 500,
+          leftTipX: 136,
+          leftTipY: 454,
+          rightTipX: 184,
+          rightTipY: 454,
+          pouchX: 160,
+          pouchY: 458,
+          pouchVx: 0,
+          pouchVy: 0,
+          dragging: false,
+          maxPull: 120,
+          powerScale: 13.5,
+          reloadTimer: 0
+        },
+        pebbles: [],
+        shards: [],
+        sparks: [],
+        dust: [],
+        eyes: {
+          active: false,
+          x: 0,
+          y: 0,
+          tilt: 0,
+          scale: 1,
+          age: 0,
+          duration: 2.0,
+          blinkAt: 1.0,
+          blinkDur: 0.16,
+          fleeing: false,
+          fleeAge: 0,
+          nextSpawn: 4.5
+        },
+        pointer: {
+          x: window.innerWidth * 0.5,
+          y: window.innerHeight * 0.5,
+          down: false
+        }
+      };
+
+      /* =====================================================================
+         5. RESPONSIVE LAYOUT & GEOMETRY HELPERS
+         ===================================================================== */
+      function updateLayout() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        canvas.style.width = `${W}px`;
+        canvas.style.height = `${H}px`;
+
+        // Hanging lamp geometry
+        state.lamp.pivotX = W * 0.5;
+        state.lamp.pivotY = -8;
+        state.lamp.cordLen = Math.max(125, Math.min(255, H * 0.255));
+
+        // Slingshot geometry (bottom-left) + dynamic power to reach right-side switch
+        const S = state.sling;
+        S.baseX = Math.max(66, Math.min(188, W * 0.165));
+        S.baseY = H;
+        S.forkY = H - Math.max(80, Math.min(114, H * 0.135));
+        S.leftTipX = S.baseX - 24;
+        S.leftTipY = S.forkY - 46;
+        S.rightTipX = S.baseX + 24;
+        S.rightTipY = S.forkY - 46;
+        S.maxPull = Math.max(88, Math.min(138, Math.min(W, H) * 0.155));
+
+        // Ensure full pull comfortably reaches the wall switch across any screen width
+        const requiredSpeed = Math.sqrt(Math.max(W * 1.4, 1150) * GRAVITY);
+        S.powerScale = requiredSpeed / S.maxPull;
+
+        if (!S.dragging) {
+          S.pouchX = (S.leftTipX + S.rightTipX) * 0.5;
+          S.pouchY = (S.leftTipY + S.rightTipY) * 0.5 + 4;
+          S.pouchVx = 0;
+          S.pouchVy = 0;
+        }
+      }
+
+      function initDust() {
+        state.dust = [];
+        const count = Math.min(52, Math.max(24, Math.floor((W * H) / 28000)));
+        for (let i = 0; i < count; i++) {
+          state.dust.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -4 - Math.random() * 10,
+            r: 0.7 + Math.random() * 1.5
+          });
+        }
+      }
+
+      function getLampCoords() {
+        const L = state.lamp;
+        const sinA = Math.sin(L.angle);
+        const cosA = Math.cos(L.angle);
+        const shadeX = L.pivotX + sinA * L.cordLen;
+        const shadeY = L.pivotY + cosA * L.cordLen;
+        const bulbX = L.pivotX + sinA * (L.cordLen + 36);
+        const bulbY = L.pivotY + cosA * (L.cordLen + 36);
+        return { shadeX, shadeY, bulbX, bulbY };
+      }
+
+      function getPointIllumination(px, py) {
+        if (state.lampStatus !== 'on') return 0;
+        const L = state.lamp;
+        const sinA = Math.sin(L.angle);
+        const cosA = Math.cos(L.angle);
+        const ox = L.pivotX + sinA * (L.cordLen + 14);
+        const oy = L.pivotY + cosA * (L.cordLen + 14);
+
+        const dx = px - ox;
+        const dy = py - oy;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 1) return 1;
+
+        // Beam unit vector points along (sinA, cosA)
+        const dot = (dx * sinA + dy * cosA) / dist;
+        const angleFromAxis = Math.acos(Math.max(-1, Math.min(1, dot)));
+        const maxAngle = 0.64; // Matches CSS conic cone (~36.5 deg half-angle)
+        if (angleFromAxis >= maxAngle) return 0;
+
+        const angularFactor = Math.pow(1 - angleFromAxis / maxAngle, 1.35);
+        const maxDist = Math.max(W, H) * 0.92;
+        const distFactor = Math.max(0, 1 - dist / maxDist);
+        return Math.min(1, angularFactor * Math.pow(distFactor, 0.75) * 1.25);
+      }
+
+      /* =====================================================================
+         6. LAMP, SWITCH & BULB STATE ACTIONS
+         ===================================================================== */
+      function triggerFlash(strength = 0.95) {
+        flashOverlay.style.transition = 'none';
+        flashOverlay.style.opacity = String(strength);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            flashOverlay.style.transition = 'opacity 0.42s ease-out';
+            flashOverlay.style.opacity = '0';
+          });
+        });
+      }
+
+      function syncSwitchUI() {
+        const isOn = state.lampStatus === 'on';
+        wallSwitchEl.classList.toggle('is-on', isOn);
+        wallSwitchEl.setAttribute('aria-checked', String(isOn));
+      }
+
+      function shatterBulb(fromSlingshot, impactVx = 0) {
+        if (state.lampStatus === 'blown') return;
+        const { bulbX, bulbY } = getLampCoords();
+
+        state.lampStatus = 'blown';
+        syncSwitchUI();
+        replaceBulbBtn.classList.add('visible');
+
+        triggerFlash(0.95);
+        AudioFX.playGlassShatter();
+
+        // Impart dramatic swing impulse
+        state.lamp.angVel += (impactVx ? Math.sign(impactVx) * 1.45 : (Math.random() - 0.5) * 1.6);
+
+        // Update slingshot hit counter and progress headline text
+        if (fromSlingshot) {
+          state.hits += 1;
+          hitsValEl.textContent = String(state.hits);
+          setHeadline(state.hits);
+        }
+
+        // Spawn flying glass shards
+        for (let i = 0; i < 34; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 110 + Math.random() * 420;
+          state.shards.push({
+            x: bulbX + (Math.random() - 0.5) * 14,
+            y: bulbY + (Math.random() - 0.5) * 14,
+            vx: Math.cos(ang) * spd + impactVx * 0.22,
+            vy: Math.sin(ang) * spd - 90,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 16,
+            size: 3.2 + Math.random() * 6.4,
+            alpha: 0.72 + Math.random() * 0.28,
+            life: 4.5 + Math.random() * 3.0
+          });
+        }
+
+        // Spawn bright electrical sparks
+        for (let i = 0; i < 24; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 140 + Math.random() * 380;
+          const maxLife = 0.28 + Math.random() * 0.42;
+          state.sparks.push({
+            x: bulbX,
+            y: bulbY,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 60,
+            life: maxLife,
+            maxLife
+          });
+        }
+      }
+
+      function toggleSwitch(fromPebble) {
+        const now = performance.now();
+        if (state.lampStatus === 'blown') {
+          AudioFX.playSwitchClick(false);
+          return;
+        }
+
+        const turningOn = state.lampStatus === 'off';
+        state.lampStatus = turningOn ? 'on' : 'off';
+        syncSwitchUI();
+        AudioFX.playSwitchClick(turningOn);
+
+        // Rapid manual switch spam overloads and blows the bulb
+        if (!fromPebble) {
+          state.switchClickTimes.push(now);
+          state.switchClickTimes = state.switchClickTimes.filter((t) => now - t < 1800);
+          if (state.switchClickTimes.length >= 6) {
+            state.switchClickTimes = [];
+            shatterBulb(false, 0);
+          }
+        }
+      }
+
+      function replaceBulb() {
+        if (state.lampStatus !== 'blown') return;
+        state.lampStatus = 'off';
+        state.switchClickTimes = [];
+        syncSwitchUI();
+        replaceBulbBtn.classList.remove('visible');
+        AudioFX.playReplaceBulb();
+      }
+
+      /* =====================================================================
+         7. SPOOKY BLINKING EYES CONTROLLER
+         ===================================================================== */
+      function spawnSpookyEyes() {
+        const E = state.eyes;
+        for (let attempt = 0; attempt < 18; attempt++) {
+          const x = W * (0.14 + Math.random() * 0.72);
+          const y = H * (0.16 + Math.random() * 0.64);
+          // Avoid spawning near slingshot, switch, or in bright lamp light
+          const distSling = Math.hypot(x - state.sling.baseX, y - state.sling.forkY);
+          const swRect = wallSwitchEl.getBoundingClientRect();
+          const distSwitch = Math.hypot(x - (swRect.left + swRect.width * 0.5), y - (swRect.top + swRect.height * 0.5));
+          const { bulbX, bulbY } = getLampCoords();
+          const distLamp = Math.hypot(x - bulbX, y - bulbY);
+
+          if (distSling > 140 && distSwitch > 130 && distLamp > 160 && getPointIllumination(x, y) < 0.1) {
+            E.active = true;
+            E.x = x;
+            E.y = y;
+            E.tilt = (Math.random() - 0.5) * 0.16;
+            E.scale = 0.85 + Math.random() * 0.35;
+            E.age = 0;
+            E.duration = 1.9 + Math.random() * 0.5;
+            E.blinkAt = 0.75 + Math.random() * 0.45;
+            E.blinkDur = 0.16;
+            E.fleeing = false;
+            E.fleeAge = 0;
+            return;
+          }
+        }
+        // Retry shortly if no dark spot was found
+        E.nextSpawn = 2.0;
+      }
+
+      function updateSpookyEyes(dt) {
+        const E = state.eyes;
+        if (!E.active) {
+          E.nextSpawn -= dt;
+          if (E.nextSpawn <= 0) {
+            spawnSpookyEyes();
+          }
+          return;
+        }
+
+        if (E.fleeing) {
+          E.fleeAge += dt;
+          if (E.fleeAge >= 0.13) {
+            E.active = false;
+            E.fleeing = false;
+            E.nextSpawn = 4.5 + Math.random() * 5.5;
+          }
+          return;
+        }
+
+        // Vanish immediately if caught in the lamp's light beam
+        if (getPointIllumination(E.x, E.y) > 0.15) {
+          E.fleeing = true;
+          E.fleeAge = 0;
+          return;
+        }
+
+        E.age += dt;
+        if (E.age >= E.duration) {
+          E.active = false;
+          E.nextSpawn = 4.5 + Math.random() * 6.0;
+        }
+      }
+
+      /* =====================================================================
+         8. PHYSICS & SUB-STEPPED COLLISION ENGINE
+         ===================================================================== */
+      function updatePhysics(dt) {
+        const L = state.lamp;
+        const S = state.sling;
+
+        // 1. Hanging Lamp Pendulum Physics
+        if (!L.dragging) {
+          const prevSign = Math.sign(L.angVel);
+          const angAcc = -(GRAVITY / Math.max(120, L.cordLen)) * 0.55 * Math.sin(L.angle);
+          L.angVel += angAcc * dt;
+          L.angVel *= Math.pow(0.68, dt); // Smooth air damping
+          L.angle += L.angVel * dt;
+
+          // Clamp extreme swing
+          if (L.angle > 1.32) {
+            L.angle = 1.32;
+            L.angVel *= -0.4;
+          } else if (L.angle < -1.32) {
+            L.angle = -1.32;
+            L.angVel *= -0.4;
+          }
+
+          // Subtle cord creak on noticeable swing reversal / peak motion
+          if (Math.abs(L.angVel) > 0.45 && (prevSign !== Math.sign(L.angVel) || Math.abs(L.angle) < 0.04)) {
+            AudioFX.playCordCreak(Math.abs(L.angVel));
+          }
+        }
+
+        // 2. Slingshot Pouch Spring-Back & Reload
+        if (S.reloadTimer > 0) {
+          S.reloadTimer = Math.max(0, S.reloadTimer - dt);
+        }
+
+        if (!S.dragging) {
+          const restX = (S.leftTipX + S.rightTipX) * 0.5;
+          const restY = (S.leftTipY + S.rightTipY) * 0.5 + 4;
+          const k = 260;
+          const damp = 14;
+          S.pouchVx += ((restX - S.pouchX) * k - S.pouchVx * damp) * dt;
+          S.pouchVy += ((restY - S.pouchY) * k - S.pouchVy * damp) * dt;
+          S.pouchX += S.pouchVx * dt;
+          S.pouchY += S.pouchVy * dt;
+        }
+
+        // 3. Pebbles (5x Sub-Stepped for Crisp Bulb, Shade, Switch & Wall Collisions)
+        const swRect = wallSwitchEl.getBoundingClientRect();
+        const subSteps = 5;
+        const subDt = dt / subSteps;
+
+        for (let i = state.pebbles.length - 1; i >= 0; i--) {
+          const p = state.pebbles[i];
+          p.life -= dt;
+          if (p.hitSwitchCooldown > 0) p.hitSwitchCooldown -= dt;
+          if (p.hitShadeCooldown > 0) p.hitShadeCooldown -= dt;
+
+          for (let s = 0; s < subSteps; s++) {
+            p.vy += GRAVITY * subDt;
+            p.x += p.vx * subDt;
+            p.y += p.vy * subDt;
+
+            const { shadeX, shadeY, bulbX, bulbY } = getLampCoords();
+
+            // A) Generous Bulb Hitbox (checked FIRST so direct bulb shots always register)
+            if (state.lampStatus !== 'blown') {
+              const bdx = p.x - bulbX;
+              const bdy = p.y - bulbY;
+              const bDist = Math.hypot(bdx, bdy);
+              if (bDist < 30 + p.r) {
+                shatterBulb(true, p.vx);
+                // Deflect pebble slightly on shatter
+                p.vx *= 0.65;
+                p.vy *= 0.65;
+                p.hitShadeCooldown = 0.25;
+                break;
+              }
+            }
+
+            // B) Lamp Dome Shade Collision
+            if (p.hitShadeCooldown <= 0) {
+              const sCx = shadeX + Math.sin(L.angle) * 16;
+              const sCy = shadeY + Math.cos(L.angle) * 16;
+              const sdx = p.x - sCx;
+              const sdy = p.y - sCy;
+              const sDist = Math.hypot(sdx, sdy);
+              if (sDist < 36 + p.r) {
+                const nx = sdx / (sDist || 1);
+                const ny = sdy / (sDist || 1);
+                const speed = Math.hypot(p.vx, p.vy);
+                const dot = p.vx * nx + p.vy * ny;
+                if (dot < 0) {
+                  p.vx = (p.vx - 2 * dot * nx) * 0.62;
+                  p.vy = (p.vy - 2 * dot * ny) * 0.62;
+                  p.x = sCx + nx * (36 + p.r + 1);
+                  p.y = sCy + ny * (36 + p.r + 1);
+                  p.hitShadeCooldown = 0.14;
+
+                  // Impart pendulum torque from horizontal & vertical momentum
+                  const impulse = (p.vx * -0.0022) + (nx * -0.55);
+                  L.angVel = Math.max(-4.5, Math.min(4.5, L.angVel + impulse));
+                  AudioFX.playMetalClang(speed);
+                }
+              }
+            }
+
+            // C) Right-Side Wall Switch Collision (generous padding for fun trick shots)
+            if (p.hitSwitchCooldown <= 0) {
+              const pad = 12;
+              if (
+                p.x + p.r >= swRect.left - pad &&
+                p.x - p.r <= swRect.right + pad &&
+                p.y + p.r >= swRect.top - pad &&
+                p.y - p.r <= swRect.bottom + pad
+              ) {
+                toggleSwitch(true);
+                p.hitSwitchCooldown = 0.35;
+                p.vx = -Math.abs(p.vx) * 0.55 - 80;
+                p.vy *= 0.72;
+                p.x = swRect.left - pad - p.r - 1;
+              }
+            }
+
+            // D) Solid 4 Room Walls Bounce (no escaping left, right, top, or floor)
+            if (p.x - p.r < 0) {
+              p.x = p.r;
+              AudioFX.playWallBounce(Math.abs(p.vx));
+              p.vx = Math.abs(p.vx) * 0.62;
+            } else if (p.x + p.r > W) {
+              p.x = W - p.r;
+              AudioFX.playWallBounce(Math.abs(p.vx));
+              p.vx = -Math.abs(p.vx) * 0.62;
+            }
+
+            if (p.y - p.r < 0) {
+              p.y = p.r;
+              AudioFX.playWallBounce(Math.abs(p.vy));
+              p.vy = Math.abs(p.vy) * 0.58;
+            } else if (p.y + p.r > H) {
+              p.y = H - p.r;
+              if (Math.abs(p.vy) > 45) {
+                AudioFX.playWallBounce(Math.abs(p.vy));
+              }
+              p.vy = -Math.abs(p.vy) * 0.45;
+              p.vx *= 0.84;
+              if (Math.abs(p.vy) < 28) p.vy = 0;
+            }
+          }
+
+          if (p.life < 1.2) {
+            p.alpha = Math.max(0, p.life / 1.2);
+          }
+          if (p.life <= 0) {
+            state.pebbles.splice(i, 1);
+          }
+        }
+
+        // 4. Glass Shards (bounce off all 4 walls and settle on floor)
+        for (let i = state.shards.length - 1; i >= 0; i--) {
+          const sh = state.shards[i];
+          sh.life -= dt;
+          sh.vy += GRAVITY * dt;
+          sh.x += sh.vx * dt;
+          sh.y += sh.vy * dt;
+          sh.rot += sh.vrot * dt;
+
+          if (sh.x < 2) {
+            sh.x = 2;
+            sh.vx = Math.abs(sh.vx) * 0.5;
+          } else if (sh.x > W - 2) {
+            sh.x = W - 2;
+            sh.vx = -Math.abs(sh.vx) * 0.5;
+          }
+
+          if (sh.y < 2) {
+            sh.y = 2;
+            sh.vy = Math.abs(sh.vy) * 0.4;
+          } else if (sh.y > H - 4) {
+            sh.y = H - 4;
+            if (Math.abs(sh.vy) > 95) {
+              AudioFX.playShardTinkle(sh.vy);
+            }
+            sh.vy = -Math.abs(sh.vy) * 0.34;
+            sh.vx *= 0.72;
+            sh.vrot *= 0.65;
+            if (Math.abs(sh.vy) < 22) {
+              sh.vy = 0;
+              sh.vrot = 0;
+            }
+          }
+
+          if (sh.life <= 0) {
+            state.shards.splice(i, 1);
+          }
+        }
+
+        // 5. Sparks
+        for (let i = state.sparks.length - 1; i >= 0; i--) {
+          const sp = state.sparks[i];
+          sp.life -= dt;
+          sp.vy += GRAVITY * 0.55 * dt;
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          if (sp.life <= 0) {
+            state.sparks.splice(i, 1);
+          }
+        }
+
+        // 6. Subtle Floating Dust Motes
+        for (const d of state.dust) {
+          d.x += d.vx * dt;
+          d.y += d.vy * dt;
+          if (d.y < -10) {
+            d.y = H + 10;
+            d.x = Math.random() * W;
+          }
+          if (d.x < -10) d.x = W + 10;
+          if (d.x > W + 10) d.x = -10;
+        }
+
+        // 7. Spooky Eyes
+        updateSpookyEyes(dt);
+      }
+
+      /* =====================================================================
+         9. POINTER, TOUCH & UI INTERACTIONS
+         ===================================================================== */
+      function getPointerPos(e) {
+        return { x: e.clientX, y: e.clientY };
+      }
+
+      function onPointerDown(e) {
+        AudioFX.unlock();
+        const pos = getPointerPos(e);
+        state.pointer.x = pos.x;
+        state.pointer.y = pos.y;
+        state.pointer.down = true;
+
+        const S = state.sling;
+        const distPouch = Math.hypot(pos.x - S.pouchX, pos.y - S.pouchY);
+        const distFork = Math.hypot(pos.x - S.baseX, pos.y - (S.forkY - 34));
+        if ((distPouch < 48 || distFork < 52) && S.reloadTimer <= 0) {
+          S.dragging = true;
+          canvas.style.cursor = 'grabbing';
+          if (canvas.setPointerCapture) {
+            try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+          return;
+        }
+
+        const { shadeX, shadeY, bulbX, bulbY } = getLampCoords();
+        const distShade = Math.hypot(pos.x - shadeX, pos.y - (shadeY + 18));
+        const distBulb = Math.hypot(pos.x - bulbX, pos.y - bulbY);
+        if (distShade < 62 || distBulb < 46) {
+          state.lamp.dragging = true;
+          state.lamp.prevAngle = state.lamp.angle;
+          state.lamp.angVel = 0;
+          canvas.style.cursor = 'grabbing';
+          if (canvas.setPointerCapture) {
+            try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+        }
+      }
+
+      function onPointerMove(e) {
+        const pos = getPointerPos(e);
+        state.pointer.x = pos.x;
+        state.pointer.y = pos.y;
+
+        const S = state.sling;
+        const L = state.lamp;
+
+        if (S.dragging) {
+          const cx = (S.leftTipX + S.rightTipX) * 0.5;
+          const cy = (S.leftTipY + S.rightTipY) * 0.5;
+          let dx = pos.x - cx;
+          let dy = pos.y - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist > S.maxPull) {
+            dx = (dx / dist) * S.maxPull;
+            dy = (dy / dist) * S.maxPull;
+          }
+          S.pouchX = cx + dx;
+          S.pouchY = Math.min(H - 12, cy + dy);
+          if (dist > 20) {
+            AudioFX.playRubberStretch(Math.min(1, dist / S.maxPull));
+          }
+          return;
+        }
+
+        if (L.dragging) {
+          const targetAngle = Math.atan2(pos.x - L.pivotX, Math.max(20, pos.y - L.pivotY));
+          const clamped = Math.max(-1.26, Math.min(1.26, targetAngle));
+          L.angVel = (clamped - L.angle) * 26;
+          L.angle = clamped;
+          return;
+        }
+
+        // Hover cursor hints
+        const distPouch = Math.hypot(pos.x - S.pouchX, pos.y - S.pouchY);
+        const { shadeX, shadeY } = getLampCoords();
+        const distShade = Math.hypot(pos.x - shadeX, pos.y - (shadeY + 18));
+        canvas.style.cursor = (distPouch < 46 || distShade < 56) ? 'grab' : 'default';
+      }
+
+      function onPointerUp(e) {
+        state.pointer.down = false;
+        const S = state.sling;
+        const L = state.lamp;
+
+        if (S.dragging) {
+          S.dragging = false;
+          const cx = (S.leftTipX + S.rightTipX) * 0.5;
+          const cy = (S.leftTipY + S.rightTipY) * 0.5;
+          const dx = cx - S.pouchX;
+          const dy = cy - S.pouchY;
+          const pullDist = Math.hypot(dx, dy);
+
+          if (pullDist > 16) {
+            const vx = dx * S.powerScale;
+            const vy = dy * S.powerScale;
+            state.pebbles.push({
+              x: S.pouchX,
+              y: S.pouchY,
+              vx,
+              vy,
+              r: 6.8,
+              alpha: 1,
+              life: 6.5,
+              hitSwitchCooldown: 0,
+              hitShadeCooldown: 0
+            });
+            state.shots += 1;
+            shotsValEl.textContent = String(state.shots);
+            S.reloadTimer = 0.32;
+            AudioFX.playSlingshotRelease(Math.min(1, pullDist / S.maxPull));
+          }
+        }
+
+        if (L.dragging) {
+          L.dragging = false;
+          L.angVel = Math.max(-5.5, Math.min(5.5, L.angVel));
+        }
+
+        canvas.style.cursor = 'default';
+        if (canvas.releasePointerCapture) {
+          try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+        }
+      }
+
+      canvas.addEventListener('pointerdown', onPointerDown);
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerUp);
+
+      wallSwitchEl.addEventListener('click', () => {
+        AudioFX.unlock();
+        toggleSwitch(false);
+      });
+
+      wallSwitchEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          AudioFX.unlock();
+          toggleSwitch(false);
+        }
+      });
+
+      replaceBulbBtn.addEventListener('click', () => {
+        AudioFX.unlock();
+        replaceBulb();
+      });
+
+      /* =====================================================================
+         10. PER-PIXEL CSS SPOTLIGHT MASKING SYNC (LIT STAGE + WALL SWITCH)
+         ===================================================================== */
+      function syncDomLighting() {
+        if (state.lampStatus !== 'on') {
+          litStageEl.style.opacity = '0';
+        } else {
+          const L = state.lamp;
+          const sinA = Math.sin(L.angle);
+          const cosA = Math.cos(L.angle);
+          // Origin slightly above the bulb along the cord for a natural shade cutoff
+          const ox = L.pivotX + sinA * (L.cordLen + 14);
+          const oy = L.pivotY + cosA * (L.cordLen + 14);
+          const fromDeg = (((-L.angle * 180) / Math.PI) % 360 + 360) % 360;
+          const maxR = Math.max(W, H) * 0.92;
+
+          const conicMask =
+            `conic-gradient(from ${fromDeg.toFixed(2)}deg at ${ox.toFixed(1)}px ${oy.toFixed(1)}px, ` +
+            `transparent 0deg, transparent 120deg, rgba(0,0,0,0.42) 146deg, ` +
+            `#000 166deg, #000 194deg, rgba(0,0,0,0.42) 214deg, ` +
+            `transparent 240deg, transparent 360deg)`;
+
+          const radialMask =
+            `radial-gradient(circle ${maxR.toFixed(0)}px at ${ox.toFixed(1)}px ${oy.toFixed(1)}px, ` +
+            `#000 0%, #000 44%, rgba(0,0,0,0.65) 70%, transparent 100%)`;
+
+          const combinedMask = `${conicMask}, ${radialMask}`;
+          litStageEl.style.opacity = '1';
+          litStageEl.style.maskImage = combinedMask;
+          litStageEl.style.webkitMaskImage = combinedMask;
+          litStageEl.style.maskComposite = 'intersect';
+          litStageEl.style.webkitMaskComposite = 'source-in';
+        }
+
+        // Wall Switch Illumination
+        const swRect = wallSwitchEl.getBoundingClientRect();
+        const swLit = getPointIllumination(swRect.left + swRect.width * 0.5, swRect.top + swRect.height * 0.5);
+        wallSwitchEl.style.filter = `brightness(${(0.76 + swLit * 0.48).toFixed(2)})`;
+      }
+
+      /* =====================================================================
+         11. CANVAS RENDERING
+         ===================================================================== */
+      function renderScene() {
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        // Clear to transparent so .dark-stage (z-1) and .lit-stage (z-2) show through
+        ctx.clearRect(0, 0, W, H);
+
+        const { shadeX, shadeY, bulbX, bulbY } = getLampCoords();
+        const isOn = state.lampStatus === 'on';
+
+        // 1. Subtle Volumetric Warm Golden Haze Cone + Dust Motes
+        if (isOn) {
+          const maxLen = Math.hypot(W, H) * 1.1;
+          const coneHalf = 0.62;
+          const baseAngle = Math.PI * 0.5 - state.lamp.angle;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.beginPath();
+          ctx.moveTo(bulbX, bulbY);
+          ctx.arc(bulbX, bulbY, maxLen, baseAngle - coneHalf, baseAngle + coneHalf);
+          ctx.closePath();
+
+          const coneGrad = ctx.createRadialGradient(bulbX, bulbY, 8, bulbX, bulbY, maxLen * 0.82);
+          coneGrad.addColorStop(0, 'rgba(255, 212, 130, 0.13)');
+          coneGrad.addColorStop(0.25, 'rgba(245, 175, 70, 0.065)');
+          coneGrad.addColorStop(0.6, 'rgba(210, 135, 42, 0.024)');
+          coneGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = coneGrad;
+          ctx.fill();
+
+          // Clip to light cone for subtle floating dust motes
+          ctx.clip();
+          for (const d of state.dust) {
+            const lit = getPointIllumination(d.x, d.y);
+            if (lit > 0.08) {
+              ctx.fillStyle = `rgba(255, 232, 175, ${(lit * 0.28).toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+
+          // Soft Radial Bulb Bloom
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const halo = ctx.createRadialGradient(bulbX, bulbY, 4, bulbX, bulbY, 190);
+          halo.addColorStop(0, 'rgba(255, 232, 170, 0.26)');
+          halo.addColorStop(0.45, 'rgba(245, 168, 56, 0.08)');
+          halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(bulbX, bulbY, 190, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 2. Spooky Blinking Eyes (in dark areas)
+        renderSpookyEyes();
+
+        // 3. Hanging Ceiling Lamp
+        renderLamp(shadeX, shadeY);
+
+        // 4. Wooden Slingshot + Dotted Parabolic Trajectory
+        renderSlingshot();
+
+        // 5. Pebbles, Glass Shards, Sparks
+        renderParticles();
+      }
+
+      function renderSpookyEyes() {
+        const E = state.eyes;
+        if (!E.active) return;
+
+        let openness = 1;
+        let opacity = 1;
+
+        if (E.fleeing) {
+          const t = Math.min(1, E.fleeAge / 0.12);
+          openness = Math.max(0, 1 - t * 1.5);
+          opacity = Math.max(0, 1 - t);
+        } else {
+          if (E.age < 0.25) {
+            const t = E.age / 0.25;
+            openness = t * t * (3 - 2 * t);
+            opacity = openness;
+          } else if (E.age > E.duration - 0.3) {
+            const t = Math.max(0, (E.duration - E.age) / 0.3);
+            openness = t * t * (3 - 2 * t);
+            opacity = openness;
+          }
+
+          if (E.age > E.blinkAt && E.age < E.blinkAt + E.blinkDur) {
+            const bt = (E.age - E.blinkAt) / E.blinkDur;
+            openness *= Math.abs(bt * 2 - 1);
+          }
+        }
+
+        if (opacity <= 0.01) return;
+
+        ctx.save();
+        ctx.translate(E.x, E.y);
+        ctx.rotate(E.tilt);
+        ctx.scale(E.scale, E.scale);
+
+        const lookDx = state.pointer.x - E.x;
+        const lookDy = state.pointer.y - E.y;
+        const lookDist = Math.hypot(lookDx, lookDy) || 1;
+        const pupilX = (lookDx / lookDist) * 2.2;
+        const pupilY = (lookDy / lookDist) * 1.1;
+
+        const eyeW = 11.5;
+        const eyeH = Math.max(0.6, 5.2 * openness);
+
+        [-16, 16].forEach((ox, idx) => {
+          ctx.save();
+          ctx.translate(ox, 0);
+          ctx.rotate(idx === 0 ? 0.13 : -0.13);
+
+          ctx.shadowColor = `rgba(255, 224, 155, ${(0.55 * opacity).toFixed(3)})`;
+          ctx.shadowBlur = 14;
+
+          ctx.beginPath();
+          ctx.moveTo(-eyeW, 0);
+          ctx.quadraticCurveTo(0, -eyeH * 1.45, eyeW, 0);
+          ctx.quadraticCurveTo(0, eyeH * 1.35, -eyeW, 0);
+          ctx.closePath();
+          ctx.fillStyle = `rgba(255, 238, 196, ${(0.85 * opacity).toFixed(3)})`;
+          ctx.fill();
+
+          if (openness > 0.22) {
+            ctx.save();
+            ctx.clip();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = `rgba(10, 8, 8, ${(0.95 * opacity).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.ellipse(pupilX, pupilY, 2.1, Math.max(1.5, eyeH * 0.85), 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+
+      function renderLamp(shadeX, shadeY) {
+        const L = state.lamp;
+        const isOn = state.lampStatus === 'on';
+        const isBlown = state.lampStatus === 'blown';
+
+        ctx.save();
+        // Braided cord
+        ctx.strokeStyle = '#202024';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(L.pivotX, L.pivotY);
+        ctx.lineTo(shadeX, shadeY);
+        ctx.stroke();
+
+        ctx.translate(shadeX, shadeY);
+        ctx.rotate(-L.angle);
+
+        // Brass socket neck
+        ctx.fillStyle = '#5c4b2d';
+        ctx.fillRect(-7, -7, 14, 11);
+
+        // Inner dome reflection
+        ctx.beginPath();
+        ctx.ellipse(0, 32, 46, 11, 0, 0, Math.PI * 2);
+        if (isOn) {
+          const ig = ctx.createRadialGradient(0, 30, 4, 0, 32, 46);
+          ig.addColorStop(0, '#fff5d4');
+          ig.addColorStop(0.45, '#e8a238');
+          ig.addColorStop(1, '#4a2c0c');
+          ctx.fillStyle = ig;
+        } else {
+          ctx.fillStyle = '#111114';
+        }
+        ctx.fill();
+
+        // Bulb
+        if (!isBlown) {
+          if (isOn) {
+            const bg = ctx.createRadialGradient(0, 36, 3, 0, 36, 40);
+            bg.addColorStop(0, 'rgba(255, 250, 224, 0.95)');
+            bg.addColorStop(0.35, 'rgba(255, 206, 98, 0.62)');
+            bg.addColorStop(1, 'rgba(245, 158, 11, 0)');
+            ctx.fillStyle = bg;
+            ctx.beginPath();
+            ctx.arc(0, 36, 40, 0, Math.PI * 2);
+            ctx.fill();
+
+            const sphere = ctx.createRadialGradient(-3, 33, 2, 0, 36, 16);
+            sphere.addColorStop(0, '#ffffff');
+            sphere.addColorStop(0.55, '#ffe599');
+            sphere.addColorStop(1, '#f59e0b');
+            ctx.fillStyle = sphere;
+            ctx.beginPath();
+            ctx.arc(0, 36, 15, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(-4, 28);
+            ctx.quadraticCurveTo(0, 40, 4, 28);
+            ctx.stroke();
+          } else {
+            const offG = ctx.createRadialGradient(-4, 33, 2, 0, 36, 16);
+            offG.addColorStop(0, 'rgba(135, 135, 145, 0.35)');
+            offG.addColorStop(0.7, 'rgba(42, 42, 48, 0.55)');
+            offG.addColorStop(1, 'rgba(18, 18, 22, 0.78)');
+            ctx.fillStyle = offG;
+            ctx.beginPath();
+            ctx.arc(0, 36, 15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        } else {
+          // Broken jagged glass + snapped filament
+          ctx.fillStyle = '#3d3d44';
+          ctx.fillRect(-6, 24, 12, 7);
+          ctx.strokeStyle = 'rgba(215, 225, 235, 0.48)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-7, 30);
+          ctx.lineTo(-4, 36);
+          ctx.lineTo(-1, 32);
+          ctx.lineTo(2, 37);
+          ctx.lineTo(5, 33);
+          ctx.lineTo(7, 30);
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(165, 165, 175, 0.38)';
+          ctx.beginPath();
+          ctx.moveTo(-2, 30);
+          ctx.lineTo(-3, 39);
+          ctx.moveTo(2, 30);
+          ctx.lineTo(4, 37);
+          ctx.stroke();
+        }
+
+        // Matte-dark metal dome shade
+        const domeG = ctx.createLinearGradient(-46, 0, 46, 32);
+        domeG.addColorStop(0, '#2e2e34');
+        domeG.addColorStop(0.35, '#1e1e22');
+        domeG.addColorStop(0.8, '#131316');
+        domeG.addColorStop(1, '#0c0c0e');
+        ctx.fillStyle = domeG;
+        ctx.beginPath();
+        ctx.moveTo(-48, 32);
+        ctx.bezierCurveTo(-44, 6, -24, 0, 0, 0);
+        ctx.bezierCurveTo(24, 0, 44, 6, 48, 32);
+        ctx.ellipse(0, 32, 48, 10, 0, 0, Math.PI, true);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = isOn ? 'rgba(255, 212, 142, 0.3)' : 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(0, 32, 48, 10, 0, Math.PI, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function renderSlingshot() {
+        const S = state.sling;
+        const lit = getPointIllumination(S.baseX, S.forkY);
+
+        // 1. Dotted Parabolic Trajectory Preview
+        if (S.dragging) {
+          const cx = (S.leftTipX + S.rightTipX) * 0.5;
+          const cy = (S.leftTipY + S.rightTipY) * 0.5;
+          const dx = cx - S.pouchX;
+          const dy = cy - S.pouchY;
+          if (Math.hypot(dx, dy) > 16) {
+            const vx = dx * S.powerScale;
+            const vy = dy * S.powerScale;
+            ctx.save();
+            for (let step = 1; step <= 28; step++) {
+              const t = step * 0.036;
+              const px = S.pouchX + vx * t;
+              const py = S.pouchY + vy * t + 0.5 * GRAVITY * t * t;
+              if (py > H || px < 0 || px > W) break;
+              const alpha = Math.max(0.08, 0.62 * (1 - step / 30));
+              ctx.fillStyle = `rgba(245, 242, 235, ${alpha.toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(px, py, step % 2 === 0 ? 2.2 : 1.7, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+
+        ctx.save();
+        // Back rubber band
+        ctx.strokeStyle = `rgb(${Math.round(120 + lit * 55)}, ${Math.round(50 + lit * 26)}, ${Math.round(36 + lit * 16)})`;
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(S.rightTipX, S.rightTipY);
+        ctx.lineTo(S.pouchX, S.pouchY);
+        ctx.stroke();
+
+        // Wooden Y-Fork
+        const woodHi = `rgb(${Math.round(132 + lit * 72)}, ${Math.round(86 + lit * 48)}, ${Math.round(48 + lit * 26)})`;
+        const woodMid = `rgb(${Math.round(92 + lit * 56)}, ${Math.round(58 + lit * 36)}, ${Math.round(32 + lit * 20)})`;
+        const woodDark = `rgb(${Math.round(56 + lit * 38)}, ${Math.round(35 + lit * 24)}, ${Math.round(20 + lit * 14)})`;
+        const wg = ctx.createLinearGradient(S.baseX - 24, S.forkY, S.baseX + 24, S.baseY);
+        wg.addColorStop(0, woodHi);
+        wg.addColorStop(0.5, woodMid);
+        wg.addColorStop(1, woodDark);
+
+        ctx.strokeStyle = wg;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.lineWidth = 15;
+        ctx.beginPath();
+        ctx.moveTo(S.baseX, S.baseY + 8);
+        ctx.quadraticCurveTo(S.baseX + 2, (S.baseY + S.forkY) * 0.5, S.baseX, S.forkY);
+        ctx.stroke();
+
+        ctx.lineWidth = 11.5;
+        ctx.beginPath();
+        ctx.moveTo(S.baseX, S.forkY);
+        ctx.quadraticCurveTo(S.baseX - 18, S.forkY - 16, S.leftTipX, S.leftTipY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(S.baseX, S.forkY);
+        ctx.quadraticCurveTo(S.baseX + 18, S.forkY - 18, S.rightTipX, S.rightTipY);
+        ctx.stroke();
+
+        // Ready Pebble in Pouch
+        if (S.reloadTimer <= 0) {
+          ctx.fillStyle = `rgb(${Math.round(125 + lit * 70)}, ${Math.round(120 + lit * 65)}, ${Math.round(112 + lit * 55)})`;
+          ctx.beginPath();
+          ctx.arc(S.pouchX, S.pouchY, 6.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Leather pouch
+        ctx.fillStyle = `rgb(${Math.round(48 + lit * 26)}, ${Math.round(30 + lit * 16)}, ${Math.round(22 + lit * 12)})`;
+        ctx.beginPath();
+        ctx.ellipse(S.pouchX, S.pouchY + 1, 8.8, 5.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Front rubber band
+        ctx.strokeStyle = `rgb(${Math.round(145 + lit * 64)}, ${Math.round(62 + lit * 30)}, ${Math.round(42 + lit * 18)})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(S.leftTipX, S.leftTipY);
+        ctx.lineTo(S.pouchX, S.pouchY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderParticles() {
+        for (const p of state.pebbles) {
+          const lit = getPointIllumination(p.x, p.y);
+          const v = Math.round(122 + lit * 95);
+          ctx.fillStyle = `rgba(${v}, ${v - 6}, ${v - 14}, ${p.alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (const sh of state.shards) {
+          ctx.save();
+          ctx.translate(sh.x, sh.y);
+          ctx.rotate(sh.rot);
+          const fade = Math.min(1, sh.life / 1.5);
+          ctx.fillStyle = `rgba(225, 236, 245, ${(sh.alpha * fade * 0.65).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(sh.alpha * fade * 0.85).toFixed(3)})`;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(0, -sh.size);
+          ctx.lineTo(sh.size * 0.7, sh.size * 0.5);
+          ctx.lineTo(-sh.size * 0.6, sh.size * 0.8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        for (const sp of state.sparks) {
+          const a = Math.max(0, sp.life / sp.maxLife);
+          ctx.fillStyle = `rgba(255, 224, 130, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 2.2 * a + 0.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      /* =====================================================================
+         12. MAIN ANIMATION LOOP & INIT
+         ===================================================================== */
+      let lastTime = performance.now();
+
+      function tick(now) {
+        const dt = Math.min(0.033, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        updatePhysics(dt);
+        syncDomLighting();
+        renderScene();
+
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener('resize', updateLayout);
+
+      window.onload = function () {
+        updateLayout();
+        initDust();
+        setHeadline(0);
+        lastTime = performance.now();
+        requestAnimationFrame(tick);
+      };
+    })();
+  </script>
+</body>
+</html>
