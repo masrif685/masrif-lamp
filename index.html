@@ -1248,7 +1248,7 @@
               const bdx = p.x - bulbX;
               const bdy = p.y - bulbY;
               const bDist = Math.hypot(bdx, bdy);
-              if (bDist < 30 + p.r) {
+              if (bDist < 22 + p.r * 0.7) {
                 shatterBulb(true, p.vx);
                 // Deflect pebble slightly on shatter
                 p.vx *= 0.65;
